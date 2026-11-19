@@ -230,8 +230,10 @@ end)
 
 ---------------------------------------------------------------
 -- Bouton sécurisé : clic = lancer le Bouclier d'eau
--- (enfant de la frame : la frame reste non protégée, donc
---  affichage / masquage / déplacement possibles en combat)
+-- (enfant de la frame : la frame devient protégée elle aussi.
+--  En combat, le jeu refuse de l'afficher, de la masquer, de la
+--  déplacer ou de la redimensionner : ces changements attendent
+--  la fin du combat, voir SetShownSafe / ApplyLayout / ApplyPosition)
 ---------------------------------------------------------------
 local castBtn = CreateFrame("Button", "WaterShieldTrackerCastButton", frame, "SecureActionButtonTemplate")
 castBtn:SetAllPoints(frame)
@@ -259,11 +261,29 @@ function frame:ApplySecure()
 end
 
 ---------------------------------------------------------------
+-- Ce qui attend la fin du combat (la frame est protégée)
+---------------------------------------------------------------
+local pendingShown, pendingSize, pendingPosition
+
+-- Affiche ou masque la frame, seulement si ça change ; en combat, à la fin du combat
+local function SetShownSafe(shown)
+    if frame:IsShown() == shown then pendingShown = nil return end
+    if InCombatLockdown() then pendingShown = shown return end
+    pendingShown = nil
+    frame:SetShown(shown)
+end
+
+---------------------------------------------------------------
 -- Application des réglages
 ---------------------------------------------------------------
 function frame:ApplyLayout()
-    self:SetSize(db.size, db.size)
-    self:SetScale(db.scale)
+    if InCombatLockdown() then
+        pendingSize = true
+    else
+        pendingSize = nil
+        self:SetSize(db.size, db.size)
+        self:SetScale(db.scale)
+    end
     local font = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
     countText:SetFont(font, db.fontSize, "OUTLINE")
     reminderText:SetFont(font, math.max(10, math.floor(db.fontSize * 0.7)), "OUTLINE")
@@ -277,8 +297,17 @@ function frame:ApplyLayout()
 end
 
 function frame:ApplyPosition()
+    if InCombatLockdown() then pendingPosition = true return end
+    pendingPosition = nil
     self:ClearAllPoints()
     self:SetPoint(db.point, UIParent, db.point, db.x, db.y)
+end
+
+-- Fin du combat : ce qui a attendu
+local function ApplyPending()
+    if pendingSize then frame:ApplyLayout() end
+    if pendingPosition then frame:ApplyPosition() end
+    if pendingShown ~= nil then SetShownSafe(pendingShown) end
 end
 
 function frame:ApplyLock()
@@ -316,9 +345,11 @@ end)
 castBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 castBtn:SetScript("OnDragStart", function()
-    if db and not db.locked then frame:StartMoving() end
+    if db and not db.locked and not InCombatLockdown() then frame.moving = true; frame:StartMoving() end
 end)
 castBtn:SetScript("OnDragStop", function()
+    if not frame.moving then return end
+    frame.moving = nil
     frame:StopMovingOrSizing()
     local point, _, _, x, y = frame:GetPoint()
     db.point, db.x, db.y = point, x, y
@@ -333,10 +364,10 @@ function frame:Refresh()
     if not db.show or not (IS_SHAMAN or db.allClasses) then
         flashAnim:Stop()
         self:SetAlpha(1)
-        self:Hide()
+        SetShownSafe(false)
         return
     end
-    self:Show()
+    SetShownSafe(true)
     icon:SetTexture(spellIcon)
 
     local present, count = ScanAura()
@@ -391,6 +422,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
     else
         spellName, spellIcon = GetSpellData()
         if pendingSecure or event ~= "PLAYER_REGEN_ENABLED" then self:ApplySecure() end
+        if event == "PLAYER_REGEN_ENABLED" then ApplyPending() end
         self:Refresh()
     end
 end)
