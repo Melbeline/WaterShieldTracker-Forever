@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Water Shield Tracker
+## Title-frFR: Suivi du Bouclier d'eau
+## Notes: Affiche les charges du Bouclier d'eau (spell 409941) avec l'icône du sort.
+## Notes-frFR: Affiche les charges du Bouclier d'eau (sort 409941) avec l'icône du sort.
+## Author: you
+## Version: 1.0.0
+## SavedVariables: WaterShieldTrackerDB
+
+WaterShieldTracker.lua
