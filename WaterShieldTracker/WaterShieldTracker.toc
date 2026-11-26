@@ -4,7 +4,8 @@
 ## Notes: Shows Water Shield's charges (spell 409941) on the spell's icon. /ws
 ## Notes-frFR: Affiche les charges du Bouclier d'eau (sort 409941) sur l'icône du sort. /ws
 ## Author: Melbeline
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: WaterShieldTrackerDB
 
 WaterShieldTracker.lua
+CommunityFix.lua

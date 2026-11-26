@@ -18,6 +18,12 @@ Water Shield's charges (the shaman rune, spell 409941) on the spell's icon, for 
 - **Options**: `/ws`, or Esc > Options > AddOns > Water Shield Tracker.
 - Only on a shaman, unless **"Also show on non-Shaman classes"** is ticked.
 
+## 1.0.2
+
+- **Community fixes** (the same as Clara Combo Points', one copy running at a time): a community chat the game failed to join at the login joined again; the Guild & Communities window shows who is online in a community (the game's window never asked for its members' presence). Appear Offline on Battle.net still hides a player from the communities: the player's choice.
+
+- **Correctifs des communautés** (les mêmes que ceux de Clara Combo Points, une seule copie tourne à la fois) : un chat de communauté que le jeu n'a pas rejoint à la connexion est rejoint à nouveau ; la fenêtre Guilde & Communautés montre qui est en ligne dans une communauté (la fenêtre du jeu ne demandait jamais la présence de ses membres). « Apparaître hors ligne » sur Battle.net cache toujours un joueur des communautés : c'est son choix.
+
 ## 1.0.1
 
 - **No more `ADDON_ACTION_BLOCKED` errors in combat** (`WaterShieldTrackerFrame:Hide()`): the click-to-cast button is a secure button, so the icon's frame holding it is protected too, and in combat the game refuses to show, hide, move or resize it. The icon is now shown or hidden only when that changes, and what changes in combat (shown or hidden, size, scale, place) is done as soon as the fight is over. Dragging it waits for the end of the fight too.
